@@ -25,26 +25,10 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
-$request->session()->regenerate();
 
-$user = $request->user();
-if (!$user->is_active) {
-    Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
+        $request->session()->regenerate();
 
-    return back()->withErrors([
-        'email' => 'Tài khoản đã bị khóa.',
-    ]);
-}
-
-$role = $user->role instanceof \App\Enums\UserRole ? $user->role->value : (string) $user->role;
-
-if (in_array($role, ['admin', 'staff'], true)) {
-    return redirect()->intended(route('admin.dashboard'));
-}
-
-return redirect()->intended(route('home'));
+        return redirect()->intended(route('dashboard', absolute: false));
     }
 
     /**
