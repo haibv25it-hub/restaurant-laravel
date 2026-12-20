@@ -123,6 +123,23 @@
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
         });
     </script>
+    <script>
+$(document).on('click', '.btn-add-cart', function () {
+    const dishId = $(this).data('dish-id');
+    const qtySelector = $(this).data('qty-input');
+    const qty = qtySelector ? parseInt($(qtySelector).val(), 10) || 1 : 1;
+
+    $.post("{{ route('cart.add') }}", { dish_id: dishId, quantity: qty }, function (res) {
+        if (res.success) {
+            $('#cart-badge').text(res.data.total_quantity);
+            Swal.fire({ icon: 'success', title: res.message, timer: 1300, showConfirmButton: false });
+        }
+    }).fail(function (xhr) {
+        const msg = xhr.responseJSON?.message || 'Không thể thêm vào giỏ hàng.';
+        Swal.fire({ icon: 'error', title: msg });
+    });
+});
+</script>
     @stack('scripts')
 </body>
 </html>
