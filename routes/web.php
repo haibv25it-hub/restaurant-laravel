@@ -1,15 +1,23 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DishController as AdminDishController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\TableController as AdminTableController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\VoucherController as AdminVoucherController;
+use App\Http\Controllers\Frontend\AccountController;
 use App\Http\Controllers\Frontend\CartController;
 use App\Http\Controllers\Frontend\CheckoutController;
+use App\Http\Controllers\Frontend\ContactController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\MenuController;
 use App\Http\Controllers\Frontend\ReservationController;
+use App\Http\Controllers\Frontend\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 // Frontend
@@ -40,20 +48,27 @@ Route::prefix('dat-ban')->name('reservations.')->group(function () {
     Route::get('/thanh-cong/{code}', [ReservationController::class, 'success'])->name('success');
 });
 
-// Route tạm cho GĐ 6
-Route::get('/lien-he', fn () => redirect()->route('home'))->name('contact.create');
+// Liên hệ
+Route::get('/lien-he', [ContactController::class, 'create'])->name('contact.create');
+Route::post('/lien-he', [ContactController::class, 'store'])->name('contact.store');
 
+// Tài khoản khách hàng & Đánh giá
 Route::middleware(['auth', 'active'])->group(function () {
+    Route::get('/profile', [AccountController::class, 'editProfile'])->name('profile.edit');
+    Route::patch('/profile', [AccountController::class, 'updateProfile'])->name('profile.update');
+
     Route::prefix('tai-khoan')->name('account.')->group(function () {
-        Route::get('/don-hang', fn () => redirect()->route('home'))->name('orders');
-        Route::get('/dat-ban', fn () => redirect()->route('home'))->name('reservations');
+        Route::get('/don-hang', [AccountController::class, 'orders'])->name('orders');
+        Route::get('/dat-ban', [AccountController::class, 'reservations'])->name('reservations');
+        Route::post('/dat-ban/{reservation}/huy', [AccountController::class, 'cancelReservation'])->name('reservations.cancel');
     });
-    Route::get('/profile', fn () => redirect()->route('home'))->name('profile.edit');
+
+    Route::post('/mon-an/{dish}/danh-gia', [ReviewController::class, 'store'])->name('reviews.store');
 });
 
-// Staff & Admin: Đơn hàng & Đặt bàn
+// Staff & Admin
 Route::middleware(['auth', 'active', 'role:admin,staff'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', fn () => redirect()->route('admin.orders.index'))->name('dashboard');
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
@@ -64,7 +79,7 @@ Route::middleware(['auth', 'active', 'role:admin,staff'])->prefix('admin')->name
     Route::patch('reservations/{reservation}/status', [AdminReservationController::class, 'updateStatus'])->name('reservations.status');
 });
 
-// Admin CRUD
+// Admin Only
 Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::post('categories/{id}/restore', [AdminCategoryController::class, 'restore'])->name('categories.restore');
     Route::resource('categories', AdminCategoryController::class)->except('show');
@@ -73,12 +88,14 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
     Route::resource('dishes', AdminDishController::class)->except('show');
 
     Route::resource('tables', AdminTableController::class)->except('show');
+    Route::resource('vouchers', AdminVoucherController::class)->except('show');
 
-    // Route tạm cho GĐ 6
-    Route::get('vouchers', fn () => redirect()->route('admin.orders.index'))->name('vouchers.index');
-    Route::get('users', fn () => redirect()->route('admin.orders.index'))->name('users.index');
-    Route::get('reports', fn () => redirect()->route('admin.orders.index'))->name('reports.index');
-    Route::get('settings', fn () => redirect()->route('admin.orders.index'))->name('settings.index');
+    Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::patch('users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+
+    Route::get('reports', [AdminReportController::class, 'index'])->name('reports.index');
+    Route::get('settings', [AdminSettingController::class, 'index'])->name('settings.index');
+    Route::post('settings', [AdminSettingController::class, 'update'])->name('settings.update');
 });
 
 require __DIR__.'/auth.php';
