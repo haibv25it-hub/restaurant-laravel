@@ -1,9 +1,10 @@
-@extends('layouts.app')
+@extends('layouts.frontend')
 @section('title', '500 - Lỗi hệ thống')
 @section('content')
-<div class="text-center py-5">
-    <h1 class="display-4 fw-bold text-secondary">500</h1>
-    <p class="lead">Đã xảy ra lỗi xử lý phía máy chủ. Vui lòng thử lại sau.</p>
-    <a href="{{ route('home') }}" class="btn btn-hv">Về trang chủ</a>
+<div class="container py-5 text-center">
+    <h1 class="display-1 fw-bold text-danger">500</h1>
+    <h3>Đã xảy ra lỗi hệ thống</h3>
+    <p class="text-muted">Vui lòng thử lại sau ít phút.</p>
+    <a href="{{ url('/') }}" class="btn btn-hv mt-2">Về trang chủ</a>
 </div>
 @endsection

@@ -1,65 +1,72 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Quản trị') - Hương Việt</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
-        body { background-color: #f4f6f9; }
-        .sidebar { min-height: 100vh; background-color: #1e242b; color: #cfd8dc; }
-        .sidebar a { color: #cfd8dc; text-decoration: none; padding: 10px 14px; display: block; border-radius: 6px; }
-        .sidebar a:hover, .sidebar a.active { background-color: #8b1e1e; color: #fff; }
+        body { background-color: #f3f4f6; }
+        .sidebar { width: 250px; min-height: 100vh; background-color: #111827; color: #e5e7eb; }
+        .sidebar .nav-link { color: #d1d5db; border-radius: 6px; padding: 10px 14px; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background-color: #b91c1c; color: #fff; }
     </style>
     @stack('styles')
 </head>
 <body>
 <div class="d-flex">
-    <aside class="sidebar p-3" style="width: 250px; flex-shrink: 0;">
-        <div class="fw-bold text-warning fs-5 mb-4 px-2">Hương Việt Admin</div>
-        @php
-            $user = auth()->user();
-            $role = $user?->role instanceof \App\Enums\UserRole ? $user->role->value : (string) $user?->role;
-        @endphp
-        <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
-        <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"><i class="bi bi-receipt me-2"></i>Đơn hàng</a>
-        <a href="{{ route('admin.reservations.index') }}" class="{{ request()->routeIs('admin.reservations.*') ? 'active' : '' }}"><i class="bi bi-calendar-check me-2"></i>Đặt bàn</a>
-        @if($role === 'admin')
-            <hr class="border-secondary">
-            <a href="{{ route('admin.categories.index') }}" class="{{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"><i class="bi bi-tags me-2"></i>Danh mục</a>
-            <a href="{{ route('admin.dishes.index') }}" class="{{ request()->routeIs('admin.dishes.*') ? 'active' : '' }}"><i class="bi bi-egg-fried me-2"></i>Món ăn</a>
-            <a href="{{ route('admin.tables.index') }}" class="{{ request()->routeIs('admin.tables.*') ? 'active' : '' }}"><i class="bi bi-grid-3x3-gap me-2"></i>Bàn ăn</a>
-            <a href="{{ route('admin.vouchers.index') }}" class="{{ request()->routeIs('admin.vouchers.*') ? 'active' : '' }}"><i class="bi bi-ticket-perforated me-2"></i>Voucher</a>
-            <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}"><i class="bi bi-people me-2"></i>Người dùng</a>
-            <a href="{{ route('admin.reports.index') }}" class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}"><i class="bi bi-bar-chart me-2"></i>Thống kê</a>
-            <a href="{{ route('admin.settings.index') }}" class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}"><i class="bi bi-gear me-2"></i>Cấu hình</a>
-        @endif
-        <hr class="border-secondary">
-        <a href="{{ route('home') }}"><i class="bi bi-box-arrow-up-right me-2"></i>Xem website</a>
-        <form method="POST" action="{{ route('logout') }}" class="mt-2">
-            @csrf
-            <button type="submit" class="btn btn-sm btn-outline-danger w-100">Đăng xuất</button>
-        </form>
+    <aside class="sidebar p-3 d-none d-lg-flex flex-column">
+        <a href="{{ route('admin.dashboard') }}" class="text-white text-decoration-none fs-5 fw-bold mb-4">
+            <i class="bi bi-fire text-danger me-1"></i> Hương Việt Admin
+        </a>
+        <ul class="nav flex-column gap-1 flex-grow-1">
+            <li class="nav-item"><a href="{{ route('admin.dashboard') }}" class="nav-link"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+            <li class="nav-item"><a href="{{ route('admin.orders.index') }}" class="nav-link"><i class="bi bi-receipt me-2"></i>Đơn hàng</a></li>
+            <li class="nav-item"><a href="{{ route('admin.reservations.index') }}" class="nav-link"><i class="bi bi-calendar-check me-2"></i>Đặt bàn</a></li>
+            @if(auth()->user()->hasRole('admin'))
+                <li class="nav-item mt-2 small text-uppercase text-secondary px-2">Quản lý hệ thống</li>
+                <li class="nav-item"><a href="{{ route('admin.categories.index') }}" class="nav-link"><i class="bi bi-tags me-2"></i>Danh mục</a></li>
+                <li class="nav-item"><a href="{{ route('admin.dishes.index') }}" class="nav-link"><i class="bi bi-egg-fried me-2"></i>Món ăn</a></li>
+                <li class="nav-item"><a href="{{ route('admin.tables.index') }}" class="nav-link"><i class="bi bi-grid-3x3-gap me-2"></i>Bàn ăn</a></li>
+                <li class="nav-item"><a href="{{ route('admin.vouchers.index') }}" class="nav-link"><i class="bi bi-ticket-perforated me-2"></i>Voucher</a></li>
+                <li class="nav-item"><a href="{{ route('admin.users.index') }}" class="nav-link"><i class="bi bi-people me-2"></i>Người dùng</a></li>
+                <li class="nav-item"><a href="{{ route('admin.reports.index') }}" class="nav-link"><i class="bi bi-bar-chart me-2"></i>Báo cáo</a></li>
+                <li class="nav-item"><a href="{{ route('admin.settings.index') }}" class="nav-link"><i class="bi bi-gear me-2"></i>Cấu hình</a></li>
+            @endif
+        </ul>
+        <a href="{{ route('home') }}" class="btn btn-outline-light btn-sm mt-3"><i class="bi bi-arrow-left me-1"></i>Về trang khách</a>
     </aside>
 
-    <div class="flex-grow-1">
-        <header class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 fw-semibold">@yield('title', 'Dashboard')</h5>
-            <span class="text-muted small">{{ $user?->name }} ({{ strtoupper((string) $role) }})</span>
+    <div class="flex-grow-1 d-flex flex-column min-vh-100">
+        <header class="bg-white shadow-sm px-4 py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">@yield('page_title', 'Bảng điều khiển')</h5>
+            <div class="d-flex align-items-center gap-3">
+                <span class="small text-muted">{{ auth()->user()->name }} ({{ auth()->user()->role->label() }})</span>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Đăng xuất</button>
+                </form>
+            </div>
         </header>
-        <main class="p-4">
+
+        <main class="p-4 flex-grow-1">
             @if(session('success'))
-                <div class="alert alert-success">{{ session('success') }}</div>
+                <div class="alert alert-success alert-dismissible fade show">{{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
             @endif
-            @if($errors->any())
-                <div class="alert alert-danger">{{ $errors->first() }}</div>
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show">{{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
             @endif
             @yield('content')
         </main>
     </div>
 </div>
+
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
